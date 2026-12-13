@@ -1,0 +1,129 @@
+/* The reap table of skillreaper, from the old site's rules, scoped to .reapwrap */
+.reapwrap { --ivory: #F4F4F4; --ink: #141311; --cap: 13px; --gutter: 16px; --accent: #F0642F; --measure: 70ch; }
+.reapwrap .report { margin: 0 0 clamp(24px, 5vh, 56px); }
+
+.reapwrap .panel {
+  background: var(--ink);
+  color: var(--ivory);
+  /* the two tokens the panel's own children draw with, inverted for this
+     ground the way body.bd-dark does it over a photograph */
+  --rule:  rgba(244, 244, 244, 0.22);
+  --quiet: rgba(244, 244, 244, 0.72);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--cap);
+  line-height: 1.5;
+  padding: 16px 0 0;
+}
+
+/* the panel runs edge to edge, its text starts where the column's text does */
+.reapwrap .panel { --col-inset: max(16px, var(--gutter), calc((100vw - 1180px) / 2 + var(--gutter))); }
+.reapwrap .panel-head { padding: 0 var(--col-inset) 16px; display: grid; gap: 8px; }
+.reapwrap .panel-head p { margin: 0; }
+.reapwrap .panel-head .brand { letter-spacing: 0.02em; }
+.reapwrap .panel-head .window, .reapwrap .panel-head .held { color: var(--quiet); }
+/* the one line the whole page rests on, boxed the way the tool boxes it */
+.reapwrap .panel-head .claim { border: 1px solid var(--rule); padding: 8px 12px; margin: 8px 0 0; }
+.reapwrap .panel-head .held { max-width: 62ch; }
+
+.reapwrap .panel-tools { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+/* display:flex here is an author rule and [hidden] is the browser's, so the
+   attribute in the markup lost and the controls were drawn whether the script
+   had run or not: with JavaScript off the page offered a filter and an expander
+   that did nothing, above a count that read "showing 20 of 407 rows" over all
+   407 of them - and role="status" said it out loud. The attribute decides. */
+.reapwrap .panel-tools[hidden] { display: none; }
+.reapwrap .panel-tools .filter, .reapwrap .panel-tools .expand {
+  font: inherit; color: inherit; background: none;
+  border: 1px solid var(--rule); padding: 4px 8px; cursor: pointer;
+}
+.reapwrap .panel-tools .filter[aria-pressed="true"] { border-color: var(--ivory); }
+.reapwrap .panel-tools .count { color: var(--quiet); }
+
+/* Two axes, one container: 407 rows are taller than any screen and seven
+   columns are wider than a phone, and a page that scrolled sideways to reach
+   the verdict would take the whole layout with it. */
+.reapwrap .panel-scroll { overflow: auto; max-height: min(70vh, 620px); }
+
+/* max-content, not 100%: stretched to the panel the seven columns spread out
+   and the item name sat a hand's width from its own verdict. The columns hug
+   what is in them and the table overflows its container instead, which is what
+   the container is for. */
+.reapwrap .reap { border-collapse: collapse; width: max-content; min-width: 100%; font-size: var(--cap); }
+.reapwrap .reap th, .reapwrap .reap td {
+  text-align: left; font-weight: 400; white-space: nowrap;
+  padding: 4px 16px 4px 0; border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.reapwrap .reap tr > *:first-child { padding-left: var(--col-inset); }
+.reapwrap .reap tr > *:last-child { padding-right: var(--col-inset); }
+.reapwrap .reap thead th { position: sticky; top: 0; background: var(--ink); padding-top: 8px; }
+.reapwrap .reap .n { text-align: right; font-variant-numeric: tabular-nums; }
+.reapwrap .reap tbody th { color: var(--ivory); }
+.reapwrap .reap td { color: var(--quiet); }
+
+/* Judgment is carried by the word. REAP is the verdict the tool is willing to
+   defend, so it keeps the full ivory and everything softer sits back; the one
+   red on this page is spent on the figure, where the proportion is the point. */
+.reapwrap .reap .v { letter-spacing: 0.04em; }
+.reapwrap .reap .v-reap { color: var(--ivory); }
+.reapwrap .reap .v-keep, .reapwrap .reap .v-mute, .reapwrap .reap .v-review, .reapwrap .reap .v-none { color: var(--quiet); }
+
+/* The detail used to sit beside the name on the same line, and because the
+   table never wraps, its width was added to the item column: that alone pushed
+   Judgment, Last fired and Uses past the right edge of the panel, so the one
+   column the page exists to show was the one behind a sideways scroll. It is a
+   second line under the name now, and the line is always there - reserved with
+   visibility rather than display - so a row does not change height under the
+   pointer and the table cannot jump as you read down it.
+
+   Below 900px it also carries Kind and Source, which fold out of the table
+   entirely at that width. It says in words what those columns say in fields, so
+   a screen reader loses nothing when it is invisible. */
+.reapwrap .reap tbody th { max-width: min(46vw, 26rem); }
+.reapwrap .reap .nm, .reapwrap .reap .det { display: block; overflow: hidden; text-overflow: ellipsis; }
+/* opacity, not visibility. visibility:hidden takes the line out of the
+   accessibility tree as well as off the screen, and below 900px this line is
+   the only place Kind and Source are said at all - so a screen reader on a
+   phone lost the two columns entirely rather than reading them here. At zero
+   opacity the line still holds its space, still reads, and still cannot be
+   seen: the reserved height that keeps the table from jumping is unchanged. */
+.reapwrap .reap .det { opacity: 0; color: var(--quiet); }
+@media (min-width: 900px) { .reap tbody th { max-width: 26rem; } }
+.reapwrap .reap tbody tr:hover .det,
+.reapwrap .reap tbody tr:focus .det,
+.reapwrap .reap tbody tr:focus-within .det { opacity: 1; }
+
+/* Kind and Source are the two columns a reader never came for: on this stack
+   they read "skill" and "plugin:ecc@ecc" down the whole page, and while they
+   were in the table the verdict was off the edge of a phone. They fold into the
+   row detail below 900px and the judgment takes their place. */
+@media (max-width: 899px) {
+  .reap .c-kind, .reapwrap .reap .c-src { display: none; }
+  /* and shown, not merely reserved: this is the width where the detail carries
+     the two folded columns, and it is also the width with no pointer to hover
+     with. Held back for a hover that cannot happen, the line was an empty
+     second row in all 407 rows and the columns it replaces were unreachable. */
+  .reapwrap .reap .det { opacity: 1; }
+}
+.reapwrap .reap .j { padding-right: 24px; }
+
+/* Twenty rows at rest; the rest are in the markup and one button away. */
+.reapwrap .reap tbody tr[hidden] { display: none; }
+.reapwrap .panel-tools .expand[aria-expanded="true"] { border-color: var(--ivory); }
+.reapwrap .reap tbody tr:hover th, .reapwrap .reap tbody tr:hover td { background: rgba(244, 244, 244, 0.06); }
+.reapwrap .reap tbody tr:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* The header is a button so it can be reached and pressed from the keyboard.
+   With JavaScript off it would be a control that does nothing, which is worse
+   than no control at all, so until the script says otherwise it is plain text. */
+.reapwrap .reap .sort {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0;
+  letter-spacing: inherit; cursor: pointer;
+}
+.reapwrap html:not(.js) .reap .sort { cursor: default; pointer-events: none; }
+.reapwrap .reap th[aria-sort="ascending"] .sort::after  { content: " \2191"; }
+.reapwrap .reap th[aria-sort="descending"] .sort::after { content: " \2193"; }
+
+.reapwrap .report figcaption { margin-top: 8px; max-width: var(--measure); }
+.reapwrap .panel { --col-inset: 16px; border-radius: 10px; overflow: hidden; }
+.reapwrap .report, .reapwrap { margin: 0; }

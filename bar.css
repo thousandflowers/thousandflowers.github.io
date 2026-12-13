@@ -1,0 +1,19 @@
+/* The bar. One set of rules for the home and for every inner page, so the name,
+   the label beside it and the menu are the same text in the same place
+   everywhere. Sizes are fixed here and do not follow the page's body text. */
+header.bar { display: flex; justify-content: space-between; align-items: baseline; padding: 16px var(--pad); font-size: 16px; line-height: 1.4; }
+header.bar a { text-decoration: none; }
+header.bar .name { font-weight: 600; white-space: nowrap; }
+header.bar .name .mono { font: 400 12px/1.35 ui-monospace, Menlo, monospace; letter-spacing: .02em; color: var(--quiet); margin-left: 8px; }
+header.bar nav { display: flex; gap: 24px; font-weight: 500; }
+header.bar nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+/* touch: the links keep their look and get a larger area to hit */
+header.bar nav a, header.bar .name { position: relative; }
+header.bar nav a::after, header.bar .name::after { content: ""; position: absolute; inset: -10px -6px; }
+
+/* the label is the first thing to go when the three no longer fit on one line */
+@media (max-width: 860px) {
+  header.bar .name .mono { display: none; }
+  header.bar { flex-wrap: wrap; row-gap: 8px; }
+  header.bar nav { gap: 16px; width: 100%; }
+}

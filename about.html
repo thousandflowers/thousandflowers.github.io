@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Eugenio Zamengo Pontrelli</title>
+<meta name="description" content="I’m a designer. What comes out changes with the problem: a browser, a printed book, a terminal. I write the code for the ones that need it.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://thousandflowers.github.io/about.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thousandflowers.github.io/about.html">
+<meta property="og:title" content="About · Eugenio Zamengo Pontrelli">
+<meta property="og:description" content="I’m a designer. What comes out changes with the problem: a browser, a printed book, a terminal. I write the code for the ones that need it.">
+<meta property="og:image" content="https://thousandflowers.github.io/img/og-about.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><a class="name" href="index.html">Eugenio Zamengo Pontrelli <span class="mono">Designer · near Venice · remote OK · IT / EN</span></a><nav><a href="index.html#work">Work</a><a href="about.html" aria-current="page">About</a><a href="cv.pdf">CV</a><a href="mailto:eugeniozamengo@gmail.com">Contact</a></nav></header>
+<main id="main">
+<section class="intro"><div class="text"><p class="crumb mono">About</p><h1>Eugenio Zamengo Pontrelli</h1><p class="lead">I’m a designer. What comes out changes with the problem: a browser, a printed book, a terminal. I write the code for the ones that need it.</p><dl class="facts"><dt>Based</dt><dd>Near Venice, Italy · CET</dd><dt>Now</dt><dd>Student at Accademia di Belle Arti di Venezia since 2023, graduating autumn 2027</dd><dt>Available</dt><dd>Open to everything: internships, part-time, contract and full-time, remote or on-site, anywhere</dd><dt>Studying</dt><dd>Bachelor’s, New Technologies of Art (Communication)</dd><dt>Code</dt><dd>Swift and SwiftUI, Go, Python, Bash, TypeScript, p5.js, HTML and CSS</dd><dt>Languages</dt><dd>Italian (native), English (professional working proficiency)</dd></dl><div class="links"><a class="btn dark" href="mailto:eugeniozamengo@gmail.com">Email me</a><a class="btn" href="cv.pdf">Download CV</a><a class="btn" href="https://www.linkedin.com/in/eugenio-zamengo-pontrelli-785139223/">LinkedIn</a></div></div><div class="hero"><figure><div class="frame" style="max-width:1440px;"><img src="img/portrait-treviso-2025.jpg" width="1440" height="1800" alt="Eugenio in Treviso, April 2025: a cap, a camera on a strap, one hand at the brim." loading="lazy"></div><figcaption>Treviso, April 2025</figcaption></figure></div></section>
+<section class="part"><div class="label"><p class="mono">01 · How the work goes</p><h2>A problem, a tool I have not used before, a check</h2></div><div class="body"><p>The check is the part that does not move. For Reading Through My Eyes it was the studies on Google Scholar, emails to universities and associations, and a questionnaire.</p><p>I would rather find out early that I am wrong than make something that only looks right.</p></div></section>
+<section class="part"><div class="label"><p class="mono">02 · How I work</p><h2>Tools chosen by what the thing needs</h2></div><div class="body"><p>I write most of my code with AI assistance. That moves the work upstream: deciding what to build, what to leave out, and what to verify before I trust it.</p><p>Every project here started from something I or the people around me actually ran into.</p></div></section>
+<section class="part"><div class="label"><p class="mono">03 · Where it started</p><h2>A compact camera on a school trip to the zoo</h2></div><div class="body"><p>I wanted the pictures to be better than they were, and that is how I found out editing existed at all.</p><p>My mother had Photoshop for my sisters’ skating flyers, and watching what she could do with it was the part that stuck.</p></div></section>
+</main>
+<footer class="end"><span>Eugenio Zamengo Pontrelli · near Venice, Italy</span><a href="mailto:eugeniozamengo@gmail.com">eugeniozamengo@gmail.com</a></footer>
+<script>
+// videos further down play only while they are on screen
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .35 });
+document.querySelectorAll('video[data-play-in-view]').forEach(v => io.observe(v));
+</script>
+<script src="lightbox.js"></script>
+</body>
+</html>

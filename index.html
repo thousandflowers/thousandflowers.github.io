@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eugenio Zamengo Pontrelli · Designer</title>
+<meta name="description" content="Product designer near Venice. I build what I design, with AI: a Mac app, tools developers install, research in the browser, a printed book, photographs.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="bar.css">
+<!-- the Reading Through My Eyes card runs the page itself, not a recording of it: only with a pointer to follow, and with motion allowed -->
+<link rel="preload" as="script" href="sketches/finger-lines.js" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
+<link rel="preload" as="script" href="main.js" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
+<!-- PROTOTYPE 7b. Still at rest; only the square you point at moves: Forge's
+     own screen capture, skillreaper's menu falling to zero, Raccoon's audit,
+     the book turning, the dyslexia sketch reading itself, the photographs
+     drifting. Pointing at a square makes it grow inside the grid and say what
+     the project is; left alone, the grid opens one project after another.
+     The page is one screen tall at every size. -->
+<style>
+  :root { --paper: #EEEDEA; --ink: #141311; --quiet: rgba(20,19,17,.68); --rule: rgba(20,19,17,.2); --pad: clamp(20px, 3vw, 40px); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+         -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; height: 100svh; overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font: 500 12px/1.35 ui-monospace, Menlo, monospace; letter-spacing: .02em; }
+
+  header.bar { flex: none; }   /* the bar itself is in bar.css, the same file every inner page loads */
+  .title { flex: none; padding: clamp(8px, 3vh, 40px) var(--pad) clamp(12px, 2.6vh, 28px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 var(--pad); align-items: end; }
+  .title h1 { grid-column: 1 / span 2; margin: 0; font-weight: 500; letter-spacing: -.02em; line-height: 1.12; font-size: clamp(20px, 2.1vw, 30px); max-width: 26ch; }
+  .title p { grid-column: 3 / span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--pad); margin: 0; }
+  .title p.how { display: block; max-width: 46ch; font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+  .title p.proof { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 28px; margin-top: clamp(8px, 1.6vh, 16px); color: var(--quiet); }   /* proof in numbers, each read at its source */
+  .title p.proof b { color: var(--ink); font-weight: 600; }
+  .title p.proof .met { flex-basis: 100%; }   /* its own line, under the numbers */
+  .title p.proof a { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* the grid: the tracks are variables, so the square you point at can grow */
+  .board { --c1: minmax(0,1fr); --c2: minmax(0,1fr); --c3: minmax(0,1fr); --c4: minmax(0,1fr); --r1: minmax(0,1fr); --r2: minmax(0,1fr);
+           flex: 1; min-height: 0; display: grid; border-top: 1px solid var(--ink); border-left: 1px solid var(--rule);
+           grid-template-columns: var(--c1) var(--c2) var(--c3) var(--c4); grid-template-rows: var(--r1) var(--r2);
+           transition: grid-template-columns .55s cubic-bezier(.2,.7,.2,1), grid-template-rows .55s cubic-bezier(.2,.7,.2,1); }
+  .cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px;
+          padding: clamp(8px, 1.5vh, 16px); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+          transition: background-color .4s; }
+  .cell .top { display: flex; justify-content: space-between; }
+  .cell .frame { position: relative; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--ground, #ddd); }
+  .cell .frame video, .cell .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cell .frame.contain video, .cell .frame.contain img { object-fit: contain; }
+  .cell .frame [data-sketch], .cell .frame .stage { position: absolute; inset: 0; display: block; }
+  .cell .frame canvas { display: block; }
+  /* closed, the square is its picture: the sketch lays its letters out again at every size the grid passes through,
+     so it waits for the grid to stop (.55s) before it shows, and goes at once when the square closes */
+  .cell [data-sketch] { opacity: 0; }
+  .cell.open [data-sketch] { opacity: 1; transition: opacity .3s .55s; }
+  .cell .label { display: grid; gap: 2px; }
+  .cell .name2 { font-size: clamp(16px, 1.4vw, 20px); font-weight: 500; white-space: nowrap; }
+  .cell .kind { color: var(--quiet); font-size: 14px; text-wrap: balance; }
+  /* what the project is, said only when the square is open */
+  .cell .desc { font-size: 15px; max-width: 46ch; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s, opacity .3s; }
+  .cell.open { background: #fff; }
+  .cell.open .desc { max-height: 5em; opacity: 1; transition-delay: .15s; }
+  .plain { margin: 0; padding: 0 var(--pad); list-style-position: inside; display: grid; gap: 8px; font-size: 18px; } main:empty { display: none; }
+  .cell .desc, .title h1 { text-wrap: pretty; }
+  /* the whole square opens the project; the proof links inside it (store, stars, downloads) stay their own */
+  .cell .go::after { content: ""; position: absolute; inset: 0; }
+  .cell .kind a { position: relative; z-index: 1; }
+  /* the ring goes round the square where the browser can do it, and stays on the title where it cannot */
+  @supports selector(:has(a)) { .cell .go:focus-visible { outline: none; } .cell:has(.go:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; } }
+
+  /* photographs drift slowly instead of standing still */
+  .drift { animation: drift 16s ease-in-out infinite alternate; animation-play-state: paused; }
+  .cell.open .drift { animation-play-state: running; }
+  /* the three projects that share a square: point at one and its pictures cut past, each arriving with a short flash */
+  .cell.group .frame img.cut { animation: cut .2s ease-out; }
+  @keyframes cut { from { filter: brightness(1.45); } }
+  @keyframes drift { from { transform: scale(1.04) translate(-1.5%, -1%); } to { transform: scale(1.14) translate(1.5%, 1.5%); } }
+  .series img { opacity: 0; transition: opacity 1s; } .series img.on { opacity: 1; }
+
+  /* two tracks wide: the three photography and print projects in one square, and the last one */
+  .cell.wide { grid-column: span 2; }
+  .cell.group .frame { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: none; border-radius: 0; overflow: visible; }
+  .cell.group .frame a { position: relative; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--ground, #ddd); }
+  .cell.group .frame a.contain img { object-fit: contain; }
+  .cell .kind a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+  .cell .kind a:hover { text-decoration-color: currentColor; }
+  .cell.about { background: var(--ink); color: var(--paper); }
+  .cell.about .kind a { text-decoration-color: rgba(238,237,234,.35); }
+  .cell.about .kind.links { gap: 20px; color: var(--paper); }
+  .cell.about .frame { background: none; display: flex; align-items: flex-end; font-size: clamp(16px, 1.6vw, 24px); line-height: 1.2; letter-spacing: -.01em; }
+  .cell.about .kind { color: rgba(238,237,234,.7); display: flex; align-items: center; gap: 8px; }
+  .cell.about .kind i { width: 8px; height: 8px; border-radius: 50%; background: #3BB273; flex: none; }
+
+  @media (max-width: 760px) {
+    .title p { display: none; }
+    .title h1 { grid-column: 1 / -1; font-size: 18px; }
+    .title p.how { grid-column: 1 / -1; max-width: none; font-size: 13px; line-height: 1.3; margin-top: 4px; }
+    .title p.proof { display: flex; font-size: 11px; line-height: 1.35; margin-top: 6px; }
+    .board { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); }
+    .cell .kind, .cell .desc { display: none; }
+    .cell.group .frame { gap: 6px; }
+    .cell.about .kind.links { gap: 14px; }
+    .cell .name2 { font-size: 14px; }
+    .cell .top { font-size: 10px; }
+    .cell.about .frame { display: none; }   /* on a phone the sentence had no room and was cut: the links stay */
+    .cell.about .kind { white-space: normal; font-size: 11px; line-height: 1.3; }
+  }
+  @media (max-height: 560px) { body { height: auto; overflow: visible; } .board { grid-template-rows: none; } .cell { aspect-ratio: 1; } }
+  @media (prefers-reduced-motion: reduce) { .board, .cell .desc { transition: none; } .drift, .cell.about .kind i { animation: none; } }
+</style>
+<link rel="canonical" href="https://thousandflowers.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thousandflowers.github.io/">
+<meta property="og:title" content="Eugenio Zamengo Pontrelli · Designer">
+<meta property="og:description" content="Product designer near Venice. I build what I design, with AI: a Mac app, tools developers install, research in the browser, a printed book, photographs.">
+<meta property="og:image" content="https://thousandflowers.github.io/img/forge/og-forge-0.4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#">Eugenio Zamengo Pontrelli <span class="mono">Designer · near Venice · remote OK · IT / EN</span></a>
+  <nav><a href="#work" aria-current="page">Work</a><a href="about.html">About</a><a href="cv.pdf">CV</a><a href="mailto:eugeniozamengo@gmail.com">Contact</a></nav>
+</header>
+<section class="title">
+  <h1>Product designer.<br>I build what I design, with AI.</h1>
+  <p class="how">Each project here began with a problem I had, or one someone close to me had. I make something you can see, use or hold: I design it and build it with AI.</p>
+  <!-- every number here was read at its source on 2026-12-12: GitHub (stars, releases, contributors, merged pull requests), the test files at the released tag, the awesome-go list, the Raycast Store page -->
+  <p class="proof mono">
+    <span><b>Raccoon</b> <data data-live="stars:Raccoon" value="131">131</data> stars · 579 tests · 36 releases · 67 installs on the Raycast Store</span>
+    <span><b>skillreaper</b> 4 outside contributors · 23 releases · listed in <a href="https://github.com/avelino/awesome-go">awesome-go</a></span>
+    <span><b>Forge</b> 8 releases</span>
+    <span class="met">People I have never met use them: four opened issues on Raccoon, four contributed code to skillreaper, and Forge was downloaded <data data-live="downloads:Forge:.dmg" value="85">85</data> times.</span>
+  </p>
+</section>
+
+<noscript><ol class="plain">
+  <li><a href="raccoon.html">Raccoon</a> · 2026 · Mac toolkit · Raycast Store · 131 stars</li>
+  <li><a href="forge.html">Forge</a> · 2026 · Mac app · product, interface, Swift · 85 downloads</li>
+  <li><a href="skillreaper.html">skillreaper</a> · 2026 · Tool for AI agents · 382 loaded, 14 used · 69 stars</li>
+  <li><a href="reading-through-my-eyes.html">Reading Through My Eyes</a> · 2023–25 · User research · 17 questionnaire replies → 12 pages, 5 shown here</li>
+  <li><a href="tourists-everywhere.html">Tourists Everywhere</a> · 2025 · Printed book · photography, editing</li>
+  <li><a href="cooperativa-realta.html">Cooperativa Realtà</a> · 2019 · Photography · volunteer</li>
+  <li><a href="photographs.html">Photographs</a> · 2023–26 · Butuo · Glass Tears · cyanotypes</li>
+  <li><a href="about.html">About</a></li>
+</ol></noscript>
+<main class="board" id="work" aria-label="Projects"></main>
+
+<script>
+// One record per square. media: a looping capture of the real work, or a series
+// of photographs that fades from one picture to the next.
+// a number that follows GitHub: live.js replaces it with the current one
+const live = (key, measured) => `<data data-live="${key}" value="${measured}">${measured}</data>`;
+const GH = 'https://github.com/thousandflowers/';
+const SQUARES = [
+  // the numbers on the cards follow GitHub (live.js); the ones written here were measured on 2026-12-11
+  { href: 'raccoon.html', title: 'Raccoon', year: '2026', ground: '#151513',
+    kind: `Mac toolkit · <a href="https://www.raycast.com/eugenio/raccoon">Raycast Store</a> · <a href="${GH}Raccoon">${live('stars:Raccoon', 131)} stars</a>`,
+    desc: 'I kept checking my sisters’ Macs by hand. Raccoon gives each job its own command: security, disks, battery, a fleet over SSH.',
+    media: { video: 'media/raccoon.mp4', poster: 'media/raccoon.jpg', pos: 'left top' } },
+  { href: 'forge.html', title: 'Forge', year: '2026', ground: '#e9e9e9',
+    kind: `Mac app · product, interface, Swift · <a href="${GH}Forge/releases">${live('downloads:Forge:.dmg', 85)} downloads</a>`,
+    desc: 'My partner and my mother kept needing a file converted for their applications. In Forge the name of a file is the interface: rename it, and it becomes what you called it.',
+    media: { video: 'media/forge.mp4', poster: 'media/forge.jpg', pos: 'left top' } },
+  { href: 'skillreaper.html', title: 'skillreaper', year: '2026', ground: '#1e252f',
+    kind: `Tool for AI agents · 382 loaded, 14 used · <a href="${GH}skillreaper">${live('stars:skillreaper', 69)} stars</a>`,
+    desc: 'I am a student and did not want to pay for skills my AI agent never ran. It loaded 382 things and 14 ever ran. This finds the rest and takes them out.',
+    media: { video: 'media/reaper.mp4', poster: 'media/reaper.jpg', pos: 'left top' } },
+  { href: 'reading-through-my-eyes.html', title: 'Reading Through My Eyes', year: '2023–25', kind: 'User research · 17 questionnaire replies → 12 pages, 5 shown here', ground: '#fff',
+    desc: 'People with dyslexia described how they read. Five of their pages are here, and you have to read them their way.',
+    media: { sketch: 'fingerlines', video: 'media/rtme.mp4', poster: 'media/rtme.jpg' } },
+  { title: 'Print &amp; photography', year: '2019–25', wide: true,
+    desc: 'A printed book about Venice, a workshop photographed at work, and three series of photographs.',
+    group: [
+      { href: 'tourists-everywhere.html', title: 'Tourists Everywhere', img: 'img/tourists/print/spread-03.jpg', ground: '#fff', fit: 'contain',
+        flash: ['img/tourists/cover.jpg', 'img/tourists/page-08.jpg', 'img/tourists/page-10.jpg', 'img/tourists/page-12.jpg', 'img/tourists/page-22.jpg'] },
+      { href: 'cooperativa-realta.html', title: 'Cooperativa Realtà', img: 'img/cooperativa/full/coop-01.jpg', ground: '#2a2622',
+        flash: ['img/cooperativa/coop-07.jpg', 'img/cooperativa/coop-10.jpg', 'img/cooperativa/coop-02.jpg', 'img/cooperativa/coop-11.jpg', 'img/cooperativa/coop-15.jpg'] },
+      { href: 'photographs.html', title: 'Photographs', img: 'img/butuo/butuo-08-800.jpg', ground: '#e8d8c8',
+        flash: ['img/butuo/butuo-04-800.jpg', 'img/butuo/butuo-05-800.jpg', 'img/butuo/butuo-03-800.jpg', 'img/butuo/butuo-13-800.jpg', 'img/glass-tears/glass-tears-01-800.jpg', 'img/cyanotypes/cyanotypes-03-800.jpg'] } ] },
+];
+
+const HOVER = matchMedia('(hover: hover)').matches;
+const n = i => String(i + 1).padStart(2, '0');
+// a sketch is the work itself, moved by the pointer; where it cannot run, the square keeps its recording
+const SKETCH_PARTS = [...document.querySelectorAll('link[rel=preload][as=script]')].filter(link => matchMedia(link.media).matches);
+const sketched = m => Boolean(m && m.sketch && SKETCH_PARTS.length);
+const frame = m => sketched(m)
+  ? `<span class="frame"><img src="${m.poster}" alt=""><span data-sketch="${m.sketch}" aria-hidden="true"><span class="stage"></span></span></span>`
+  : m.video
+  ? `<span class="frame${m.fit === 'contain' ? ' contain' : ''}"><video src="${m.video}" poster="${m.poster}" style="object-position:${m.pos || 'center'}" muted loop playsinline preload="${HOVER ? 'metadata' : 'none'}" aria-hidden="true"></video></span>`
+  : `<span class="frame series">${m.series.map((u, k) => (k && !HOVER ? `<img class="drift" data-src="${u}" alt="">` : `<img class="drift${k ? '' : ' on'}" src="${u}" alt="" ${k ? 'loading="lazy"' : ''}>`)).join('')}</span>`;
+// where each square sits: the tracks it starts on, so the one you point at knows which to widen
+let at = 0;
+const place = s => { const p = `data-col="${at % 4}" data-row="${Math.floor(at / 4)}"`; at += s.wide ? 2 : 1; return p; };
+const head = (i, right) => `<span class="top mono"><span>${n(i)}</span><span>${right}</span></span>`;
+const square = (s, i) => s.group ? `
+  <div class="cell wide group" ${place(s)}>
+    ${head(i, s.year)}
+    <span class="frame">${s.group.map(g => `<a href="${g.href}" class="${g.fit === 'contain' ? 'contain' : ''}" style="--ground:${g.ground}" aria-label="${g.title}"><img class="drift" src="${g.img}" alt=""></a>`).join('')}</span>
+    <span class="label"><span class="name2">${s.title}</span><span class="kind">${s.group.map(g => `<a href="${g.href}">${g.title}</a>`).join(' · ')}</span><span class="desc">${s.desc}</span></span>
+  </div>` : `
+  <div class="cell" ${place(s)} style="--ground:${s.ground}"${sketched(s.media) ? ' data-sketch-host' : ''}>
+    ${head(i, s.year)}
+    ${frame(s.media)}
+    <span class="label"><a class="name2 go" href="${s.href}">${s.title}</a><span class="kind">${s.kind}</span><span class="desc">${s.desc}</span></span>
+  </div>`;
+document.getElementById('work').innerHTML = SQUARES.map(square).join('') + `
+  <div class="cell about wide" ${place({ wide: true })}>
+    ${head(SQUARES.length, '<a href="about.html">About →</a>')}
+    <a class="frame" href="about.html">New Technologies of Art at the Accademia in Venice. I write the code for the things that need it.</a>
+    <span class="label">
+      <span class="kind links"><a href="https://github.com/thousandflowers">GitHub</a><a href="https://www.linkedin.com/in/eugenio-zamengo-pontrelli-785139223/">LinkedIn</a><a href="https://www.raycast.com/eugenio/raccoon">Raycast Store</a><a href="cv.pdf">CV</a><a href="mailto:eugeniozamengo@gmail.com">Email</a></span>
+      <span class="kind"><i></i><span id="clock">Open to everything, remote or on-site, anywhere</span></span>
+      <span class="kind">Italian (native) · English (professional working proficiency)</span>
+    </span>
+  </div>`;
+
+// series: one picture fades into the next
+document.querySelectorAll('.series').forEach(f => {
+  const imgs = [...f.querySelectorAll('img')]; let at = 0;
+  setInterval(() => { if (!f.closest('.cell').classList.contains('open')) return;
+    imgs[at].classList.remove('on'); at = (at + 1) % imgs.length; imgs[at].classList.add('on'); }, 2400);
+});
+
+// the three projects that share a square: point at one (or tab to it) and its pictures cut past; leave, and its cover is back
+const CUT_MS = 400;   // two and a half cuts a second: under the three a second that flashing content must stay below
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const shared = SQUARES.flatMap(s => s.group || []);
+document.querySelectorAll('.cell.group .frame a').forEach((a, k) => {
+  const img = a.querySelector('img'), urls = [shared[k].img, ...(shared[k].flash || [])];
+  let ready, timer, at = 0;
+  const cut = () => { const next = (at + 1) % ready.length;
+    if (!ready[next].complete || !ready[next].naturalWidth) return;   // not here yet: the picture on show stays
+    at = next; img.src = urls[at]; img.classList.remove('cut'); void img.offsetWidth; img.classList.add('cut'); };
+  const start = () => { if (timer || still.matches || urls.length < 2) return;
+    ready = ready || urls.map(u => Object.assign(new Image(), { src: u }));   // fetched the first time someone points
+    cut(); timer = setInterval(cut, CUT_MS); };
+  const stop = () => { clearInterval(timer); timer = null; at = 0; img.classList.remove('cut'); img.src = urls[0]; };
+  if (HOVER) { a.addEventListener('pointerenter', start); a.addEventListener('pointerleave', stop); }
+  a.addEventListener('focus', start); a.addEventListener('blur', stop);
+});
+
+// the square you point at grows inside the grid; the others give it room
+const board = document.getElementById('work'), cells = [...board.querySelectorAll('.cell')];
+const wide = matchMedia('(min-width: 761px) and (min-height: 561px)');
+// a sketch draws only while its square is open, like the recordings
+const run = c => { const p = c.querySelector('[data-sketch]')?.sketchInstance; if (p) { if (c.classList.contains('open')) p.loop(); else p.noLoop(); } };
+board.addEventListener('sketchready', e => run(e.target.closest('.cell')));
+if (board.querySelector('[data-sketch]')) SKETCH_PARTS.forEach(link => document.head.append(Object.assign(document.createElement('script'), { src: link.href, async: false })));
+function open(cell) {
+  cells.forEach(c => { const on = c === cell; c.classList.toggle('open', on); const v = c.querySelector('video');
+    if (v) { if (on) v.play().catch(() => {}); else { v.pause(); } }
+    run(c); });
+  if (!wide.matches) return;
+  const col = cell ? +cell.dataset.col : -1, row = cell ? +cell.dataset.row : -1;
+  [0, 1, 2, 3].forEach(c => board.style.setProperty(`--c${c + 1}`, cell && c === col ? 'minmax(0,2.1fr)' : 'minmax(0,1fr)'));
+  [0, 1].forEach(r => board.style.setProperty(`--r${r + 1}`, cell && r === row ? 'minmax(0,1.55fr)' : 'minmax(0,1fr)'));
+}
+// calm until someone points: nothing opens or plays by itself
+// on touch screens this is deliberate (decided 2026-11-27): a tap opens the project
+// page straight away, the squares stay still and the videos wait inside the pages
+if (HOVER) {
+  cells.forEach(c => { c.addEventListener('pointerenter', () => open(c)); c.addEventListener('focusin', () => open(c)); });
+  board.addEventListener('pointerleave', () => open(null));
+}
+
+function tick() { const t = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }).format(new Date());
+  document.getElementById('clock').textContent = `${t} in Venice · open to everything, remote or on-site`; }
+tick(); setInterval(tick, 30000);
+</script>
+<script src="live.js"></script>
+</body>
+</html>
